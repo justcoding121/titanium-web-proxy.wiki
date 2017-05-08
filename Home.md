@@ -1,6 +1,6 @@
 ### Syncing Request & Response
 
-Proxy is multi-threaded, and request/response handlers will be fired as soon as we receive data from client/server asynchronously. It won't be in order. To figure out the order one can use **e.RequestId** property. This value will be same across both request & response event handlers for same request/response sequence.
+Proxy is multi-threaded, and request/response handlers will be fired as soon as we receive data from client/server asynchronously. It won't be in order. To figure out the order one can use **e.RequestId** property. This Guid will be same across both request & response event handlers for same request/response sequence.
 
 ### Firefox
 
