@@ -27,3 +27,8 @@ The code style is as follows.
 
 **Argument names** should be always **camel case**.
 
+### Major issues
+
+It has been reported that proxy fails to accept connections under HTTPS when reaching heavy traffic. Contributions in this regard  (such as memory leak identification or code flaws) will be appreciated.
+
+https://github.com/justcoding121/Titanium-Web-Proxy/issues/184
