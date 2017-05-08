@@ -15,6 +15,15 @@ Mono support is not verified. However we assume it would run in mono, since user
 
 `proxyServer.CertificateEngine = Network.CertificateEngine.BouncyCastle;`
 
+### Excluding & Including HTTPS connections
+
+Proxy can relay incoming HTTPS connections without doing decryption when using `ExplicitEndPoint`. This can be done in two ways
+
+1. `EndPoint.ExcludedHttpsHostNameRegex` - Any host names specified in the collection will not be decrypted.  
+2. `EndPoint.IncludedHttpsHostNameRegex` - Only the specified hostnames will be decrypted.
+
+
+
 ### Contribution Guidelines
 
 The code style is as follows.
