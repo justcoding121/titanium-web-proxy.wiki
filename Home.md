@@ -17,10 +17,10 @@ Mono support is not verified. However we assume it would run in mono, since user
 
 ### Excluding & Including HTTPS connections
 
-Proxy can relay incoming HTTPS connections without doing decryption when using `ExplicitEndPoint`. This can be done in two ways
+Proxy can relay incoming HTTPS connections without doing decryption when using `ExplicitEndPoint`. This can be done in two mutually exclusive ways.
 
-1. `EndPoint.ExcludedHttpsHostNameRegex` - Any host names specified in the collection will not be decrypted.  
-2. `EndPoint.IncludedHttpsHostNameRegex` - Only the specified hostnames will be decrypted.
+1. `EndPoint.ExcludedHttpsHostNameRegex` - Only specified host names **will not be** decrypted.  
+2. `EndPoint.IncludedHttpsHostNameRegex` - Only the specified host names **will be** decrypted.
 
 
 
