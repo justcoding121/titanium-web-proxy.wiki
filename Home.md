@@ -20,7 +20,7 @@ Mono support is not verified. However we assume it would run in mono, since user
 Proxy can relay incoming HTTPS connections without doing decryption when using `ExplicitEndPoint`. This can be done in two mutually exclusive ways.
 
 1. `EndPoint.ExcludedHttpsHostNameRegex` - Only specified host names **will not be** decrypted.  
-2. `EndPoint.IncludedHttpsHostNameRegex` - Only the specified host names **will be** decrypted.
+2. `EndPoint.IncludedHttpsHostNameRegex` - Only specified host names **will be** decrypted.
 
 
 
