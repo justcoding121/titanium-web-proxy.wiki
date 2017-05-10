@@ -23,7 +23,6 @@ Proxy can relay incoming HTTPS connections without doing decryption when using `
 2. `EndPoint.IncludedHttpsHostNameRegex` - Only specified host names **will be** decrypted.
 
 
-
 ### Contribution Guidelines
 
 The code style is as follows.
@@ -33,6 +32,8 @@ The code style is as follows.
 3. **Method names** should be always be in **PascalCase**.
 4. **Argument names** should be always **camelCase**.
 5. **Local variables** should be always **camelCase** 
+6.  Class definitions should define private members first (also const), followed by private properties and then public properties (also const) etc. 
+7. Use helper classes for methods if relevant to improve readability.
 
 ### Major issues
 
