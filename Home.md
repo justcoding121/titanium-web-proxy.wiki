@@ -28,10 +28,10 @@ Proxy can relay incoming HTTPS connections without doing decryption when using `
 
 The code style is as follows.
 
-**Property names** should be **camel case** for private
-**Property names** should be **pascal case** for public, internal or any other.
+**Property and Field names** should be **camel case** for private
+**Property and Field names** should be **pascal case** for public, internal or any other.
 
-**Method names** should be **pascal case** for private, public, internal or any other.
+**Method names** should be always be in **pascal case**.
 
 **Argument names** should be always **camel case**.
 
