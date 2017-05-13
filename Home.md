@@ -22,6 +22,20 @@ Proxy can relay incoming HTTPS connections without doing decryption when using `
 1. `EndPoint.ExcludedHttpsHostNameRegex` - Only specified host names **will not be** decrypted.  
 2. `EndPoint.IncludedHttpsHostNameRegex` - Only specified host names **will be** decrypted.
 
+### Custom Root Certificates
+
+One can set the Root Certificate used by proxy by using below property.
+
+`X509Certificate2 RootCertificate { get; set; }`
+
+And if the user do not set RootCertificate, then we will do the following.
+
+1. We will check for "rootCert.pfx" in the current working directory first.
+2. If its not found there, then we will create "rootCert.pfx" and save it in current working directory. The root certificate name will be "Titanium Root Certificate Authority". This is so that we don't create new RootCertificates each time the proxy is started and RootCertificate is not set.
+3. Next we will read the "rootCert.pfx" as our root certificate.
+4. And finally we will Trust the loaded RootCertificate by checking below existing property. (Its true by default)
+
+`public bool TrustRootCertificate { get; set; }`
 
 ### Contribution Guidelines
 
