@@ -39,6 +39,8 @@ And if the user do not set RootCertificate, then we will do the following.
 
 ### Contribution Guidelines
 
+#### Code Style
+
 The code style is as follows.
 
 1. **Property and Field names** should be **camelCase** for private
@@ -48,6 +50,10 @@ The code style is as follows.
 5. **Local variables** should be always **camelCase** 
 6.  Class definitions should define private members first (also const), followed by private properties and then public properties (also const) etc. 
 7. Use helper classes for methods if relevant to improve readability.
+
+#### New APIs
+
+Would be nice to discuss any new public API to the project before making an effort via PR. Also please note this is not intended to be a web debugging proxy. We are focused more on performance. 
 
 ### Major issues
 
