@@ -53,7 +53,7 @@ The code style is as follows.
 
 #### New APIs
 
-Would be nice to discuss any new public API to the project before making an effort via PR. Also please note this is not intended to be a web debugging proxy. We are focused more on performance. 
+Would be nice to discuss any new public API to the project before making an effort via PR. Also please note this is not intended to be a web debugging proxy. So APIs for timers or other trivial details are avoided mostly. We are focused more on performance. 
 
 ### Major issues
 
