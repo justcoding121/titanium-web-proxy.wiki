@@ -15,6 +15,10 @@ Mono support is not verified. However we assume it would run in mono, since user
 
 `proxyServer.CertificateEngine = Network.CertificateEngine.BouncyCastle;`
 
+### .Net Standard Support (for Windows, Apple Mac OS or Linux)
+
+.Net standard is supported and minimum version required is 1.6. Nuget packages are available with .Net standard 1.6 support. A sample project is in the repository. Again Windows specific calls for setting system proxy or anything similar won't work. 
+
 ### Excluding & Including HTTPS connections
 
 Proxy can relay incoming HTTPS connections without doing decryption when using `ExplicitEndPoint`. This can be done in two mutually exclusive ways.
