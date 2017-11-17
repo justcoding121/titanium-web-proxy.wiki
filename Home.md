@@ -59,6 +59,9 @@ The code style is as follows.
 
 Would be nice to discuss any new public API to the project before making an effort via PR. Also please note this is not intended to be a web debugging proxy. So APIs for timers or other trivial details are avoided mostly. We are focused more on performance. 
 
+### Dependency Projects
+* https://github.com/justcoding121/StreamExtended
+
 ### Major issues
 
 1. Issues with windows authentication
