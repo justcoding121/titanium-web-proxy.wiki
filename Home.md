@@ -21,10 +21,26 @@ Mono support is not verified. However we assume it would run in mono, since user
 
 ### Excluding & Including HTTPS connections
 
-Proxy can relay incoming HTTPS connections without doing decryption when using `ExplicitEndPoint`. This can be done in two mutually exclusive ways.
+Proxy can relay incoming HTTPS connections without doing decryption when using `ExplicitEndPoint`. This can be done using `OnBeforeTunnelConnect` of `TransparentEndPoint` as follows
 
-1. `EndPoint.ExcludedHttpsHostNameRegex` - Only specified host names **will not be** decrypted.  
-2. `EndPoint.IncludedHttpsHostNameRegex` - Only specified host names **will be** decrypted.
+`explicitEndPoint.BeforeTunnelConnect += OnBeforeTunnelConnect;`
+
+`
+private async Task<bool> OnBeforeTunnelConnect(string hostname)
+        {
+            if (hostname.Contains("google.com") || hostname.Contains("bing.com"))
+            {
+                //exclude bing.com and google.com from being decrypted
+                //instead it will be relayed via a secure TCP tunnel
+                return await Task.FromResult(true);
+            }
+            else
+            {
+                return await Task.FromResult(false);
+            }
+        }
+`
+
 
 ### Custom Root Certificates
 
