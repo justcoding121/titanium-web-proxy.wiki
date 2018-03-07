@@ -25,7 +25,7 @@ Proxy can relay incoming HTTPS connections without doing decryption when using `
 
 `explicitEndPoint.BeforeTunnelConnect += OnBeforeTunnelConnect;`
 
-`
+```csharp
 private async Task<bool> OnBeforeTunnelConnect(string hostname)
         {
             if (hostname.Contains("google.com") || hostname.Contains("bing.com"))
@@ -39,7 +39,7 @@ private async Task<bool> OnBeforeTunnelConnect(string hostname)
                 return await Task.FromResult(false);
             }
         }
-`
+ ```
 
 
 ### Custom Root Certificates
