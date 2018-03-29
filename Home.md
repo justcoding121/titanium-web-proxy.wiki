@@ -77,8 +77,3 @@ Would be nice to discuss any new public API to the project before making an effo
 
 ### Dependency Projects
 * https://github.com/justcoding121/StreamExtended
-
-### Major issues
-
-1. Issues with windows authentication
-https://github.com/justcoding121/Titanium-Web-Proxy/issues/251
