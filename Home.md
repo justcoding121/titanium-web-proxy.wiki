@@ -27,18 +27,18 @@ Proxy can relay incoming HTTPS connections without doing decryption when using `
 
 ```csharp
 private async Task<bool> OnBeforeTunnelConnect(string hostname)
-        {
-            if (hostname.Contains("google.com") || hostname.Contains("bing.com"))
-            {
-                //exclude bing.com and google.com from being decrypted
-                //instead it will be relayed via a secure TCP tunnel
-                return await Task.FromResult(true);
-            }
-            else
-            {
-                return await Task.FromResult(false);
-            }
-        }
+{
+    if (hostname.Contains("google.com") || hostname.Contains("bing.com"))
+    {
+        //exclude bing.com and google.com from being decrypted
+        //instead it will be relayed via a secure TCP tunnel
+        return await Task.FromResult(true);
+    }
+    else
+    {
+        return await Task.FromResult(false);
+    }
+}
  ```
 
 
