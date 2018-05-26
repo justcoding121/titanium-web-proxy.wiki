@@ -65,7 +65,7 @@ The code style is as follows.
 
 1. **Property and Field names** should be **camelCase** for private
 2. **Property and Field names** should be **PascalCase** for public, internal or any other.
-3. **Method names** should be always be in **PascalCase**.
+3. Generally **method names** should be always be in **PascalCase**. However **private method names** should be **camelCase**.
 4. **Argument names** should be always **camelCase**.
 5. **Local variables** should be always **camelCase** 
 6.  Class definitions should define private members first (also const), followed by private properties and then public properties (also const) etc. 
