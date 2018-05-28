@@ -64,7 +64,7 @@ And if the user do not set RootCertificate, then we will do the following.
 The code style is as follows.
 
 1. **Property and Field names** should be **camelCase** for private
-2. **Property and Field names** should be **PascalCase** for public, internal or any other.
+2. **Property and Field names** should be **PascalCase** for public, internal or any other. `public void Dispose()` method have an exception for this guideline, it is usually placed at the end of class definition.
 3. Generally **method names** should be always be in **PascalCase**. However **private method names** should be **camelCase**.
 4. **Argument names** should be always **camelCase**.
 5. **Local variables** should be always **camelCase** 
