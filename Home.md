@@ -11,7 +11,7 @@ As per below guideline, Firefox should use Windows root certificates if root was
 https://wiki.mozilla.org/CA:AddRootToFirefox
 
 ### Mono Support (for Apple Mac OS or Linux)
-Mono support is not verified. However we assume it would run in mono, since users have reported so. Of course calls such as `SetAsSystemHttpProxy` would fail since they make use of windows specific APIs. In Mono we make use of BouncyCastle library to generate Certificates and it is the only option. In Windows we make use of BouncyCastle by default, or optionally native COM calls to faster Windows inbuilt certificate generator (which has a bug #468, so not recommended. But if someone could fix the bug it would be appreciated). This is controlled by below flag.
+Mono support is not verified. However we assume it would run in mono, since users have reported so. Of course calls such as `SetAsSystemHttpProxy` would fail since they make use of windows specific APIs. In Mono we make use of BouncyCastle library to generate Certificates and it is the only option. In Windows we make use of BouncyCastle by default, or optionally native COM calls to faster Windows inbuilt certificate generator (which has a bug [#468](https://github.com/justcoding121/Titanium-Web-Proxy/issues/468), so not recommended. But if someone could fix the bug it would be appreciated). This is controlled by below flag.
 
 `proxyServer.CertificateEngine = Network.CertificateEngine.DefaultWindows;`
 
