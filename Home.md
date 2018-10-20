@@ -75,5 +75,9 @@ The code style is as follows.
 
 Would be nice to discuss any new public API to the project before making an effort via PR. Also please note this is not intended to be a web debugging proxy. So APIs for timers or other trivial details are avoided mostly. We are focused more on performance. 
 
+### Supporting the project via funds
+
+As original author of this project and maintainer I've (@justcoding121) received couple of offers of monetary rewards or donations to either add features or dedicate more time to this project. But due to the legal nature of my work visa in US (H1b), I am unable to provide anything more than my spare time. When I move to Canada one day soon in search of work freedom that may be a possibility. Meanwhile I recommend to contact @honfika, a good contributor from past for any such offers. (I can give his email address if you contact me via my LinkedIn account).
+
 ### Dependency Projects
 * https://github.com/justcoding121/StreamExtended
