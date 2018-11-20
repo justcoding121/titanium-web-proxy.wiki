@@ -1,6 +1,6 @@
 ### Syncing Request & Response
 
-Proxy is asynchronously multi-threaded, so request/response handlers will be fired as soon as we receive data from client/server asynchronously. This won't be in order necessarily. To store data specific to a request/response sequence one can use **SessionEventArgs.UserData** property. 
+Proxy is asynchronously multi-threaded, so request/response handlers will be fired as soon as we receive data from client/server asynchronously. This won't be in order necessarily. To store data specific to a request/response sequence, one can use **SessionEventArgs.UserData** property. 
 
 ### Firefox
 
