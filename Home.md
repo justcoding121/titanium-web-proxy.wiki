@@ -4,14 +4,14 @@ Proxy is asynchronously multi-threaded, so request/response handlers will be fir
 
 ### Firefox
 
-Firefox doesn't look at Windows Certificate Store by default for Root Certificates. It maintains its own Certificate Infrastructure. As such one need to configure Firefox to use Windows Store.
+Firefox doesn't look at the Windows Certificate Store by default for Root Certificates. It maintains its own Certificate Infrastructure. As such one need to configure Firefox to use Windows Store.
 
 As per below guideline, Firefox should use Windows root certificates if root was added to Local Windows Machine Store. To install in Local Machine Store one need to have local administrator privilege. Alternatively proxy will install root to local machine if it was run as an administrator. In addition, the API flag CERT_SYSTEM_STORE_LOCAL_MACHINE in Firefox needs to be toggled to true. API flags can be modified in Firefox by navigating to _about:firefox_ from Firefox browser URL tab.
 
 https://wiki.mozilla.org/CA:AddRootToFirefox
 
 ### Mono Support (for Apple Mac OS or Linux)
-Mono is supported. Of course calls such as `SetAsSystemHttpProxy` would fail since they make use of windows specific APIs. In Mono, we make use of BouncyCastle library to generate Certificates and it is the only option. In Windows we make use of BouncyCastle by default, or optionally native COM calls to faster Windows inbuilt certificate generator, but not recommended due to a bug (see [#468](https://github.com/justcoding121/Titanium-Web-Proxy/issues/468)). If someone could fix the bug it would be appreciated. This is controlled by below flag.
+Mono is supported. Of course, calls such as `SetAsSystemHttpProxy` would fail since they make use of windows specific APIs. In Mono, we make use of BouncyCastle library to generate Certificates and it is the only option. In Windows, we make use of BouncyCastle by default, or optionally native COM calls to faster Windows inbuilt certificate generator, but not recommended due to a bug (see [#468](https://github.com/justcoding121/Titanium-Web-Proxy/issues/468)). If someone could fix the bug it would be appreciated. This is controlled by below flag.
 
 `proxyServer.CertificateEngine = Network.CertificateEngine.DefaultWindows;`
 
@@ -51,9 +51,9 @@ One can set Root Certificate used by the proxy using below property.
 If the user did not set RootCertificate, we will do the following.
 
 1. We will check for "rootCert.pfx" in the current working directory.
-2. If it's not found, we will create "rootCert.pfx" and save it to current working directory. The root certificate name will be "Titanium Root Certificate Authority". This is so that we won't create new RootCertificates each time the proxy is started.
-3. Next we will read "rootCert.pfx" as our root certificate.
-4. And finally we will trust the loaded RootCertificate by checking below property. (It's true by default)
+2. If it's not found, we will create "rootCert.pfx" and save it to the current working directory. The root certificate name will be "Titanium Root Certificate Authority". This is so that we won't create new root certificates each time the proxy is started.
+3. Next, we will read "rootCert.pfx" as our root certificate.
+4. And finally, we will trust the loaded RootCertificate by checking below property. (It's true by default)
 
 `public bool TrustRootCertificate { get; set; }`
 
@@ -65,19 +65,19 @@ The code style is as follows.
 
 1. **Property and Field names** should be **camelCase** for private
 2. **Property and Field names** should be **PascalCase** for public, internal or any other.
-3. Generally **method names** should be always be in **PascalCase**. However **private method names** should be **camelCase**.
+3. Generally **method names** should always be in **PascalCase**. However **private method names** should be **camelCase**.
 4. **Argument names** should be always **camelCase**.
 5. **Local variables** should be always **camelCase** 
-6.  Class definitions should define private members first (also const), followed by private properties and then public properties (also const) etc. `public void Dispose()` method is usually placed at the end of class definition.
+6.  Class definitions should define private members first (also const), followed by private properties and then public properties (also const) etc. `public void Dispose()` method is usually placed at the end of the class definition.
 7. Use helper classes for methods if relevant to improve readability.
 
 #### New APIs
 
-Would be nice to discuss any new public APIs before making an effort via PR. Also note this is not intended to be a web debugging proxy. So APIs for timers or other trivial details are avoided mostly. We are focused more on performance. 
+Would be nice to discuss any new public APIs before making an effort via PR. Also, note this is not intended to be a web debugging proxy. So APIs for timers or other trivial details are avoided mostly. We are focused more on performance. 
 
 ### Supporting the project via funds
 
-As original author of this project and maintainer, I've (@justcoding121) received couple of offers for monetary rewards or donations to either add features or dedicate more time to this project. But due to the legal nature of my work visa in US (H1b), I am unable to volunteer anything more than my spare time. One day when I move to Canada in search of work freedom, that may be a possibility. I recommend to contact @honfika, a good contributor from past for any such offers. (I can give his email address if you contact me via my LinkedIn account).
+As the original author of this project and maintainer, I've (@justcoding121) received couple of offers for monetary rewards or donations to either add features or dedicate more time to this project. But due to the legal nature of my work visa in the US (H1b), I am unable to volunteer anything more than my spare time. One day when I move to Canada in search of work freedom, that may be a possibility. I recommend contacting @honfika, a good contributor from the past for any such offers. (I can give his email address if you contact me via my LinkedIn account).
 
 ### Dependency Projects
 * https://github.com/justcoding121/StreamExtended
