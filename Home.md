@@ -77,4 +77,4 @@ Would be nice to discuss any new public APIs before making an effort via PR. Als
 
 ### Supporting the project via funds
 
-As the original author of this project and maintainer, I've (@justcoding121) received couple of offers for monetary rewards or donations to either add features or dedicate more time to this project. But due to the legal nature of my work visa in the US (H1b), I am unable to volunteer anything more than my spare time. One day when I move to Canada in search of work freedom, that may be a possibility. I recommend contacting @honfika, a good contributor from the past for any such offers. (I can give his email address if you contact me via my LinkedIn account).
+As the original author of this project and maintainer, I've (@justcoding121) received couple of offers for monetary rewards or donations to either add features or dedicate more time to this project. But due to the legal nature of my work visa in the US (H1b), I am unable to volunteer anything more than my spare time. I recommend contacting @honfika, a good contributor from the past for any such offers. (I can give his email address if you contact me via my LinkedIn account).
