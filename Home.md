@@ -61,15 +61,7 @@ If the user did not set RootCertificate, we will do the following.
 
 #### Code Style
 
-The code style is as follows.
-
-1. **Property and Field names** should be **camelCase** for private
-2. **Property and Field names** should be **PascalCase** for public, internal or any other.
-3. Generally **method names** should always be in **PascalCase**. However **private method names** should be **camelCase**.
-4. **Argument names** should be always **camelCase**.
-5. **Local variables** should be always **camelCase** 
-6.  Class definitions should define private members first (also const), followed by private properties and then public properties (also const) etc. `public void Dispose()` method is usually placed at the end of the class definition.
-7. Use helper classes for methods if relevant to improve readability.
+ We follow standard CSharp naming conventions
 
 #### New APIs
 
