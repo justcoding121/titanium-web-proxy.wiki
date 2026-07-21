@@ -1,68 +1,250 @@
-### Syncing Request & Response
+# Titanium Web Proxy
 
-Proxy is asynchronously multi-threaded, so request/response handlers will be fired as soon as we receive data from client/server asynchronously. This won't be in order necessarily. To store data specific to a request/response sequence, one can use **SessionEventArgs.UserData** property. 
+A lightweight, asynchronous HTTP(S) proxy server for .NET. This wiki documents the major features and the most common APIs. For the full type reference, see the [API documentation](https://justcoding121.github.io/titanium-web-proxy/docs/api/Titanium.Web.Proxy.ProxyServer.html).
 
-### Firefox
+## Contents
 
-Firefox doesn't look at the Windows Certificate Store by default for Root Certificates. It maintains its own Certificate Infrastructure. As such one need to configure Firefox to use Windows Store.
+- [Getting started](#getting-started)
+- [Endpoints](#endpoints)
+- [Decrypting HTTPS](#decrypting-https)
+- [Intercepting requests and responses](#intercepting-requests-and-responses)
+- [Modifying bodies](#modifying-bodies)
+- [Custom and redirected responses](#custom-and-redirected-responses)
+- [Streaming bodies](#streaming-bodies)
+- [HTTP/2](#http2)
+- [Tunnel (CONNECT) interception](#tunnel-connect-interception)
+- [Upstream proxies](#upstream-proxies)
+- [Authentication](#authentication)
+- [Performance and pooling](#performance-and-pooling)
+- [Supported frameworks](#supported-frameworks)
 
-As per below guideline, Firefox should use Windows root certificates if root was added to Local Windows Machine Store. To install in Local Machine Store one need to have local administrator privilege. Alternatively proxy will install root to local machine if it was run as an administrator. In addition, the API flag CERT_SYSTEM_STORE_LOCAL_MACHINE in Firefox needs to be toggled to true. API flags can be modified in Firefox by navigating to _about:firefox_ from Firefox browser URL tab.
+## Getting started
 
-https://wiki.mozilla.org/CA:AddRootToFirefox
+Install from [NuGet](https://www.nuget.org/packages/Titanium.Web.Proxy):
 
-### Mono Support (for Apple Mac OS or Linux)
-Mono is supported. Of course, calls such as `SetAsSystemHttpProxy` would fail since they make use of windows specific APIs. In Mono, we make use of BouncyCastle library to generate Certificates and it is the only option. In Windows, we make use of BouncyCastle by default, or optionally native COM calls to faster Windows inbuilt certificate generator, but not recommended due to a bug (see [#468](https://github.com/justcoding121/Titanium-Web-Proxy/issues/468)). If someone could fix the bug it would be appreciated. This is controlled by below flag.
+```shell
+dotnet add package Titanium.Web.Proxy
+```
 
-`proxyServer.CertificateEngine = Network.CertificateEngine.DefaultWindows;`
-
-### .Net Standard Support (for Windows, Apple Mac OS or Linux)
-
-.Net standard is supported and the minimum version required is 1.6. Nuget packages are available with .Net standard support. A sample project is in the repository. Again, Windows specific calls for setting system proxy or anything similar won't work. Similar to Mono, only BouncyCastle is supported as Certificate Maker Engine.
-
-### Excluding & Including HTTPS connections
-
-Proxy can relay incoming HTTPS connections without doing decryption when using `ExplicitEndPoint`. This can be done using `OnBeforeTunnelConnect` of `TransparentEndPoint` as follows.
-
-`explicitEndPoint.BeforeTunnelConnect += OnBeforeTunnelConnect;`
+Start an explicit proxy that logs every requested URL:
 
 ```csharp
-private async Task<bool> OnBeforeTunnelConnect(string hostname)
+using System;
+using System.Net;
+using System.Threading.Tasks;
+using Titanium.Web.Proxy;
+using Titanium.Web.Proxy.EventArguments;
+using Titanium.Web.Proxy.Models;
+
+using var proxyServer = new ProxyServer();
+
+proxyServer.BeforeRequest += OnRequest;
+
+var endPoint = new ExplicitProxyEndPoint(IPAddress.Loopback, 8000, decryptSsl: true);
+proxyServer.AddEndPoint(endPoint);
+
+// Create and trust the root certificate used to decrypt HTTPS traffic.
+proxyServer.CertificateManager.EnsureRootCertificate(
+    userTrustRootCertificate: true,
+    machineTrustRootCertificate: false);
+
+proxyServer.Start();
+Console.WriteLine("Proxy listening on 127.0.0.1:8000. Press Enter to stop.");
+Console.ReadLine();
+proxyServer.Stop();
+
+static Task OnRequest(object sender, SessionEventArgs e)
 {
-    if (hostname.Contains("google.com") || hostname.Contains("bing.com"))
+    Console.WriteLine(e.HttpClient.Request.Url);
+    return Task.CompletedTask;
+}
+```
+
+Configure your client to use `127.0.0.1:8000` as its HTTP and HTTPS proxy.
+
+## Endpoints
+
+Add one or more endpoints before calling `Start()`:
+
+- **`ExplicitProxyEndPoint`** — the client is configured to use the proxy (standard `HTTP_PROXY` / system proxy setup). Supports `CONNECT` tunneling.
+- **`TransparentProxyEndPoint`** — traffic is redirected to the proxy without the client knowing (e.g. via routing/NAT). Set `GenericCertificateName` for the server name to present.
+- **`SocksProxyEndPoint`** — SOCKS4/SOCKS5 endpoint.
+
+```csharp
+proxyServer.AddEndPoint(new ExplicitProxyEndPoint(IPAddress.Loopback, 8000));
+proxyServer.AddEndPoint(new TransparentProxyEndPoint(IPAddress.Loopback, 8001, decryptSsl: true)
+{
+    GenericCertificateName = "example.com"
+});
+proxyServer.AddEndPoint(new SocksProxyEndPoint(IPAddress.Loopback, 1080));
+```
+
+## Decrypting HTTPS
+
+To inspect HTTPS traffic the proxy generates per-host certificates signed by its own root certificate, which the client must trust.
+
+```csharp
+// Generate (if needed) and trust the root certificate for the current user.
+proxyServer.CertificateManager.EnsureRootCertificate(
+    userTrustRootCertificate: true,
+    machineTrustRootCertificate: false);
+```
+
+Useful `CertificateManager` members:
+
+- `RootCertificate` / `RootCertificateName` / `PfxFilePath` — the CA used for signing.
+- `CreateRootCertificate(...)`, `TrustRootCertificate(...)`, `RemoveTrustedRootCertificate(...)`.
+- `SaveFakeCertificates` — cache generated leaf certificates on disk.
+- `CertificateEngine` — `BouncyCastle` or the built-in engine.
+
+Only decrypt endpoints where you need to see content; leave `decryptSsl: false` to pass HTTPS through as an opaque tunnel.
+
+## Intercepting requests and responses
+
+Subscribe to the proxy lifecycle events. All handlers are `async`.
+
+```csharp
+proxyServer.BeforeRequest  += OnRequest;   // before the request is sent upstream
+proxyServer.BeforeResponse += OnResponse;  // after response headers are received
+proxyServer.AfterResponse  += OnAfterResponse;
+```
+
+`SessionEventArgs` exposes `HttpClient.Request` and `HttpClient.Response`, headers, the URL, client/process info, and per-session `UserData`.
+
+```csharp
+Task OnRequest(object sender, SessionEventArgs e)
+{
+    var request = e.HttpClient.Request;
+    request.Headers.AddHeader("X-Proxy", "titanium");
+    return Task.CompletedTask;
+}
+```
+
+## Modifying bodies
+
+Read and replace the whole body (buffers it in memory):
+
+```csharp
+async Task OnResponse(object sender, SessionEventArgs e)
+{
+    if (e.HttpClient.Response.ContentType?.Contains("text/html") == true)
     {
-        //exclude bing.com and google.com from being decrypted
-        //instead it will be relayed via a secure TCP tunnel
-        return await Task.FromResult(true);
-    }
-    else
-    {
-        return await Task.FromResult(false);
+        var body = await e.GetResponseBodyAsString();
+        e.SetResponseBodyString(body.Replace("http://", "https://"));
     }
 }
- ```
+```
 
+For large or unbounded bodies, prefer the streaming APIs below instead of `GetResponseBody()`.
 
-### Custom Root Certificates
+## Custom and redirected responses
 
-One can set Root Certificate used by the proxy using below property.
+Answer the client directly, without contacting the server:
 
-`X509Certificate2 RootCertificate { get; set; }`
+```csharp
+proxyServer.BeforeRequest += (sender, e) =>
+{
+    if (e.HttpClient.Request.Url.Contains("blocked.example"))
+        e.Ok("<html><body>Blocked</body></html>");
 
-If the user did not set RootCertificate, we will do the following.
+    return Task.CompletedTask;
+};
+```
 
-1. We will check for "rootCert.pfx" in the current working directory.
-2. If it's not found, we will create "rootCert.pfx" and save it to the current working directory. The root certificate name will be "Titanium Root Certificate Authority". This is so that we won't create new root certificates each time the proxy is started.
-3. Next, we will read "rootCert.pfx" as our root certificate.
-4. And finally, we will trust the loaded RootCertificate by checking below property. (It's true by default)
+- `e.Ok(html)` / `e.Ok(bytes)` — send a `200` response.
+- `e.Respond(response)` — send an arbitrary `Response`.
+- `e.Redirect(url)` — send a redirect.
+- `e.TerminateServerConnection()` — close the upstream connection instead of reusing it.
 
-`public bool TrustRootCertificate { get; set; }`
+When you supply a response after the server was already contacted, the original server body is drained so the connection can be reused; see [Draining bodies](Streaming-Bodies#draining-bodies).
 
-### Contribution Guidelines
+## Streaming bodies
 
-#### Code Style
+Inspect or modify bodies chunk-by-chunk, or generate a response body from scratch, **without buffering it in memory** — ideal for large downloads or endless streams (e.g. server-sent events).
 
- We follow standard CSharp naming conventions
+```csharp
+proxyServer.OnResponseBodyWrite += (sender, e) =>
+{
+    e.BodyBytes = Transform(e.BodyBytes); // modify each chunk as it streams
+    return Task.CompletedTask;
+};
+```
 
-#### New APIs
+See the dedicated **[Streaming Bodies](Streaming-Bodies)** page for `OnRequestBodyWrite`/`OnResponseBodyWrite`, `RespondStreaming`, draining, and the HTTP/1.x vs HTTP/2 details.
 
-Would be nice to discuss any new public APIs before making an effort via PR. Also, note this is not intended to be a web debugging proxy. So APIs for timers or other trivial details are avoided mostly. We are focused more on performance. 
+## HTTP/2
+
+Enable HTTP/2 support (frames are relayed for decrypted h2 connections):
+
+```csharp
+proxyServer.EnableHttp2 = true;
+```
+
+The body-streaming and synthetic-streaming APIs work over HTTP/2 as well as HTTP/1.x — see [Streaming Bodies](Streaming-Bodies).
+
+## Tunnel (CONNECT) interception
+
+On an `ExplicitProxyEndPoint`, decide per-`CONNECT` whether to decrypt:
+
+```csharp
+explicitEndPoint.BeforeTunnelConnectRequest += (sender, e) =>
+{
+    var host = e.HttpClient.Request.RequestUri.Host;
+    if (host.EndsWith("bank.example"))
+        e.DecryptSsl = false; // pass through without decrypting
+
+    return Task.CompletedTask;
+};
+
+explicitEndPoint.BeforeTunnelConnectResponse += (sender, e) => Task.CompletedTask;
+```
+
+## Upstream proxies
+
+Chain through another proxy, globally or per request:
+
+```csharp
+proxyServer.UpStreamHttpProxy  = new ExternalProxy("upstream.example", 8888);
+proxyServer.UpStreamHttpsProxy = new ExternalProxy("upstream.example", 8888);
+
+// Or resolve the upstream proxy dynamically:
+proxyServer.GetCustomUpStreamProxyFunc = async args =>
+{
+    return new ExternalProxy("upstream.example", 8888);
+};
+
+// Detect and reuse the system's configured proxy:
+proxyServer.ForwardToUpstreamGateway = true;
+```
+
+`ExternalProxy` supports HTTP, HTTPS, and SOCKS4/5, with optional credentials.
+
+## Authentication
+
+- **Proxy authentication (Basic)**:
+
+  ```csharp
+  proxyServer.ProxyBasicAuthenticateFunc = async (args, userName, password) =>
+      userName == "user" && password == "secret";
+  ```
+
+- **Windows authentication (Kerberos/NTLM)** to upstream servers:
+
+  ```csharp
+  proxyServer.EnableWinAuth = true;
+  ```
+
+- **Mutual TLS**: provide the client certificate via `ClientCertificateSelectionCallback`, and validate server certificates with `ServerCertificateValidationCallback`.
+
+## Performance and pooling
+
+- `EnableConnectionPool` — reuse upstream TCP connections.
+- `ConnectionTimeOutSeconds`, `TcpTimeWaitSeconds`, `ReuseSocket` — tune connection lifetime.
+- `BufferPool` / `BufferSize` — reuse I/O buffers.
+- `CertificateManager.SaveFakeCertificates` — cache generated certificates.
+
+## Supported frameworks
+
+- .NET Framework 4.6.2
+- .NET 8
+- .NET 10
