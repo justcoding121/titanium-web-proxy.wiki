@@ -1,5 +1,3 @@
-# Protocol Feature Support
-
 A feature-by-feature snapshot of what Titanium Web Proxy actually implements for HTTP/1.0, HTTP/1.1, and
 HTTP/2, so you can tell at a glance whether something you depend on is fully supported, relayed
 best-effort, or not implemented yet. "Yes" means the proxy actively parses/enforces the feature (and you
