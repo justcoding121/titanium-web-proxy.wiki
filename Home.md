@@ -74,8 +74,6 @@ Example apps live under [`examples/`](https://github.com/justcoding121/titanium-
 
 ## Screenshots
 
-Source captures are 1920×1032. They are rendered at `width="900"` so they fit the wiki content column at a consistent size while keeping console/UI text readable.
-
 **Basic console example** — compact per-request traffic tape:
 
 <img src="images/basic-screenshot.jpg" alt="Basic console proxy screenshot" width="900" />
