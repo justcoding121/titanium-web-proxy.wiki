@@ -54,12 +54,6 @@ For **tiny JSON responses** (~64 B) on loopback, that ordering is **not** expect
 2. **HTTP/2/3 shine at multiplexing**, not at maximizing single-origin tiny-GET RPS.
 3. **Fair terminate topology** (client TLS → cleartext origin) is what nginx uses for H2. TWP matches that with `ForwardCleartext` + the H2→H1 bridge (and H1 TLS terminate).
 
-### H2→H1 cleartext bridge
-
-Under multiplexed load an earlier bridge path used `RespondStreaming` (HEADERS without `END_STREAM` + DATA). .NET `HttpClient` reported **`Received an HTTP/2 pseudo-header as a trailing header`** and error rates climbed with concurrency. The stream was also missing `IsExternalBridge`, racing `Http2Helper` against the synthetic emitter.
-
-The shipped path marks `IsExternalBridge`, buffers the origin body, and emits via the buffered synthetic path. Keep-alive pooling remains enabled with residual-buffer and lease guards.
-
 ## Saturation RPS
 
 Reproduce locally (Release):
