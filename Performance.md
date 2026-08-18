@@ -62,36 +62,35 @@ Client / origin: HTTP version and whether TLS is used (`plain` = cleartext, `TLS
 | Reverse | HTTP/2 · TLS | HTTP/1 · plain | **29,134** | **29,134** | **4,755** | **10,796** | **27,669** | **27,669** | **TWP** |
 | MITM | HTTP/2 · TLS | HTTP/1 · TLS | **35,673** | **35,823** | *Not possible* (no MITM) | *Not possible* | *Not possible* (no MITM) | *Not possible* | |
 | MITM | HTTP/2 · TLS | HTTP/2 · TLS | **51,455** | **51,455** | *Not possible* (no MITM) | *Not possible* | *Not possible* (no MITM) | *Not possible* | |
-| Reverse | HTTP/2 · TLS | HTTP/2 · plain | **26,556** | **26,556** | *Not possible* | *Not possible* | **38,134** | **38,134** | **YARP** |
+| Reverse | HTTP/2 · TLS | HTTP/2 · plain | **31,895** | **31,895** | *Not possible* | *Not possible* | **48,302** | **48,302** | **YARP** |
 | Reverse | HTTP/2 · plain | HTTP/1 · plain | **23,228** | **23,228** | *Not possible* | *Not possible* | **27,697** | **27,697** | **YARP** |
-| Reverse | HTTP/2 · plain | HTTP/2 · plain | **39,574** | **39,574** | *Not possible* | *Not possible* | **55,308** | **55,308** | **YARP** |
+| Reverse | HTTP/2 · plain | HTTP/2 · plain | **38,473** | **38,473** | *Not possible* | *Not possible* | **55,241** | **55,241** | **YARP** |
 | Reverse | HTTP/2 · plain | HTTP/2 · TLS | **27,943** | **27,943** | *Not possible* | *Not possible* | **49,202** | **49,202** | **YARP** |
 | Reverse | HTTP/2 · plain | HTTP/3 · QUIC | **12,036** | **12,036** | *Not possible* (no QUIC) | *Not possible* | **14,817** | **14,817** | **YARP** |
-| Reverse | HTTP/3 · QUIC | HTTP/1 · plain | **9,365** | **10,219** | *Not possible* (no QUIC) | *Not possible* | **23,623** | **23,623** | **YARP** |
+| Reverse | HTTP/3 · QUIC | HTTP/1 · plain | **12,392** | **12,850** | *Not possible* (no QUIC) | *Not possible* | **14,181** | **17,238** | **YARP** |
+| Reverse | HTTP/3 · QUIC | HTTP/2 · TLS | **7,665** | **7,665** | *Not possible* (no QUIC) | *Not possible* | **23,347** | **23,347** | **YARP** |
 | MITM | HTTP/3 · QUIC | HTTP/1 · TLS | **9,732** | **10,334** | *Not possible* (no QUIC) | *Not possible* | *Not possible* (no MITM) | *Not possible* | |
 | MITM | HTTP/3 · QUIC | HTTP/2 · TLS | **3,527** | **3,527** | *Not possible* (no QUIC) | *Not possible* | *Not possible* (no MITM) | *Not possible* | |
 | MITM | HTTP/3 · QUIC | HTTP/3 · QUIC | **10,810** | **10,810** | *Not possible* (no QUIC) | *Not possible* | *Not possible* (no MITM) | *Not possible* | |
-| Reverse | HTTP/1 · TLS | HTTP/2 · TLS | **8,235** | **8,262** | *Not possible* | *Not possible* | **27,484** | **27,484** | **YARP** |
-| Reverse | HTTP/1 · TLS | HTTP/3 · QUIC | **11,869** | **11,869** | *Not possible* (no QUIC) | *Not possible* | **15,868** | **15,868** | **YARP** |
-| Reverse | HTTP/2 · TLS | HTTP/3 · QUIC | **14,529** | **14,529** | *Not possible* (no QUIC) | *Not possible* | **18,518** | **18,518** | **YARP** |
+| Reverse | HTTP/1 · TLS | HTTP/2 · TLS | **6,326** | **6,481** | *Not possible* | *Not possible* | **21,892** | **21,892** | **YARP** |
+| Reverse | HTTP/1 · TLS | HTTP/3 · QUIC | **14,053** | **14,053** | *Not possible* (no QUIC) | *Not possible* | **17,350** | **17,350** | **YARP** |
+| Reverse | HTTP/2 · TLS | HTTP/3 · QUIC | **17,141** | **17,141** | *Not possible* (no QUIC) | *Not possible* | **13,473** | **13,473** | **TWP** |
 
-Windows sources: one back-to-back local session after moving the H2 BeforeRequest handler start off the per-connection frame loop and advertising the Kestrel-class 768 KiB stream window toward origins — `compare-bridges` (`rps-ramp-20260818-062551`), `compare-same` (`rps-ramp-20260818-063702`), `compare-post` (`rps-ramp-20260818-064426`), `compare-mitm` (`rps-ramp-20260818-065324`); warmup 2s; measure 5s; concurrency 8–64. Absolute RPS on this laptop swings with sequential-arm heat; compare **within the table**, and prefer TWP÷YARP ratios over absolutes.
+Windows sources: matched-client cool pairs under `tools/RpsLoadProbe/results/matched-baseline/` and `matched-post-fix/` / `matched-post-headers-writer/` (2026-08-18), plus **HttpClient H3** cool pairs under `matched-httpclient-h3/` (2026-08-18). Warmup 2s; measure 5s; concurrency 8–64. Absolute RPS swings with sequential-arm heat; prefer TWP÷YARP ratios over absolutes.
 
-TWP÷YARP after this pass: H2 TLS→H1 terminate ≈ **1.05** (TWP leads; was ~0.47 and ~6× behind two passes ago), h2c→H1 bridge ≈ **0.84** (was 0.40), h2c→h2c passthrough ≈ **0.72**, H2 TLS→h2c ≈ **0.70**, h2c→H3 ≈ **0.81**, H1→H3 ≈ **0.75**, H2→H3 ≈ **0.78**, H1 plain ≈ **0.81** sustain (peak 1.15). The remaining sub-0.5 arms are H1→H2 (**0.30** — profiled as whole-box CPU-bound: dual TLS legs plus per-request session pipeline saturate all 8 cores at ~21k while YARP's cheaper per-request path fits ~42k in the same envelope) and the inbound-H3 arms (**0.40** — TWP's transparent managed QUIC listen vs Kestrel's MsQuic server path).
+**Load generators:** Reverse inbound H3 arms (H3→H1, H3→H2) use **`dotnet-httpclient`** (`http_version=3.0`, `RequestVersionExact`) on both TWP and YARP after dual-listen reverse H3. UDP-only MITM H3 still uses **`quic-http3`**. Older reverse-H3 ratios that used matched `quic-http3` are **not** comparable to these HttpClient numbers.
 
-Why the h2 bridge arms jumped: profiling with per-stage timing showed TWP's internal request pipeline at **p50 87 µs** while clients observed 2.6 ms — the per-connection HTTP/2 frame loop was running each stream's BeforeRequest handler prefix (session setup, origin pool checkout, origin header write) inline at ~44 µs per HEADERS, capping any single client connection at ~22k streams/s regardless of concurrency. Starting the handler inside the existing ordered dispatch task removed the cap (h2c→H1: 22k flat → 47k at c=64 in isolated A/B). The same profiling confirmed `System.IO.Pipelines` is **not** a material YARP advantage for this workload: TWP's buffered `HttpStream` already amortizes socket reads the same way, H1 arms are at parity, and TWP's single-request latency is *lower* than YARP's (c=1: 6,425 vs 5,449 RPS).
+**Matched HttpClient TWP÷YARP (cool):** H3→H1 ≈ **0.87** sustain (12,392 / 14,181). H3→H2 ≈ **0.33** (7,665 / 23,347). Prior matched `quic-http3` H3→H1 was also ≈0.87 at lower absolute RPS; H2 TLS→h2c ≈ **0.66**, h2c→h2c ≈ **0.70**, H1→H2 ≈ **0.29** remain from the earlier matched-client pass.
 
-**MITM overhead vs the matching reverse topology:** paired same-thermal A/B runs (each pair back-to-back after a cooldown, c=64) put every MITM arm at **0.65–0.75×** of its reverse counterpart whose only difference is a cleartext origin: H1 TLS terminate 32,632 vs H1 MITM 24,432 (**0.75**), H2 TLS→H1 terminate 50,827 vs H2 MITM→H1 TLS 33,092 (**0.65**), H3→H1 terminate 10,664 vs H3 MITM→H1 TLS 7,955 (**0.75**). The probe arms are identical except `ForwardCleartext`, so the whole gap is the added origin `SslStream`/TLS leg (record crypto per request at CPU saturation) — MITM-specific work (forged-cert lookup, decoded two-leg relay) costs nothing measurable beyond that. The H2 TLS→H2 TLS full-MITM row (51,455) confirms it: dual crypto with compressed passthrough relay matches the best terminate rows. Earlier passes showed MITM rows at 5–7k; those were pre-fix numbers, and the queued response emission + frame-loop dispatch fixes lifted them 3–6×. The one row that didn't move — H3 QUIC→H2 TLS (3,527, SLO failures above c=16) — is bounded by the same inbound managed-QUIC listen already flagged for the reverse H3 arms, not by MITM work.
+nginx/Windows is a limited port — use it for **same-OS** comparison only, not as the industry nginx baseline.
 
-nginx/Windows is a limited port. Use it for **same-OS** comparison only — not as the industry nginx baseline. YARP H3 reverse uses Kestrel HTTP/3 (HttpClient), not TWP’s transparent QUIC listen.
-
-**H2 TLS → H1 plain on Windows:** fair terminate (`http2-cleartext` / `nginx-reverse-http2` / `yarp-reverse-http2`) — **TWP now leads sustain (~1.05×)** after queued synthetic-response emission plus the frame-loop handler dispatch fix (YARP led ~6× three passes ago). Absolute RPS swings with background load; treat as same-OS only.
+**H2 TLS → H1 plain on Windows:** fair terminate — **TWP leads sustain (~1.05× YARP)** in the current table. Absolute RPS swings with background load; treat as same-OS only.
 
 ## Linux — Titanium vs nginx vs YARP
 
 Median of **3 repeats** from Actions runs [32057531323](https://github.com/justcoding121/titanium-web-proxy/actions/runs/32057531323) (`compare-same`), [32057536434](https://github.com/justcoding121/titanium-web-proxy/actions/runs/32057536434) (`compare-terminate`), [32057541322](https://github.com/justcoding121/titanium-web-proxy/actions/runs/32057541322) (`compare-bridges`). Warmup 2s / measure 8s; concurrency 8, 16, 32, 64. **Linux nginx is the authoritative nginx baseline.** The RPS workflow installs `libmsquic` (`QuicListener.IsSupported=true` on `ubuntu-latest`).
 
-**Why nginx still leads on H1 plain reverse (~0.67× TWP):** fair harness (split processes, same Kestrel origin). Absolute RPS swings by GHA VM; prefer the **ratio**. YARP sits in the managed band with TWP on tiny H1 reverse (TWP÷YARP ≈ **0.95** on H1 plain).
+TWP÷nginx H1 plain reverse ≈ **0.67**; TWP÷YARP H1 plain ≈ **0.95**. Prefer ratios over absolute RPS on GHA VMs.
 
 | Mode | Client | Origin | TWP sustain | TWP peak | nginx sustain | nginx peak | YARP sustain | YARP peak | Winner |
 |---|---|---|---:|---:|---:|---:|---:|---:|---|
@@ -116,11 +115,9 @@ Median of **3 repeats** from Actions runs [32057531323](https://github.com/justc
 
 On this GHA shape, TWP H1 plain ÷ nginx H1 plain ≈ **0.67** (26,499 / 39,440). H1 TLS terminate ≈ **0.68** (18,863 / 27,696). TWP÷YARP H1 plain ≈ **0.95**. Absolute RPS swings by VM; prefer the **ratio** and **median across repeats**. MITM H2→H1 / H3→H1 dual-crypto cells reuse prior `compare-mitm` numbers (not re-run this pass).
 
-### Tiny JSON is nginx’s best case (and TWP’s worst)
+### Tiny JSON reverse is nginx’s best case on Linux
 
-The tables above use **~64 B keep-alive GET** on loopback. That is a thin reverse `proxy_pass` workload: nginx’s C path wins on Linux H1 reverse, YARP is in the same managed band as TWP, and TWP still pays for a full session pipeline per request. **“Comparable” on reverse only shows up when the work gets heavier** — larger bodies, mutating methods, TLS handshake cost, or delay/loss that exposes HTTP/2 head-of-line blocking. Tiny JSON is the wrong target if the question is whether TWP can keep up with nginx as a reverse proxy under real traffic.
-
-nginx still cannot MITM or speak QUIC in this harness; YARP cannot MITM. Those MITM paths remain TWP-only. YARP can fill reverse H3 / h2c / bridge rows where nginx cannot.
+The tables above use **~64 B keep-alive GET** on loopback. On Linux H1 reverse, nginx leads; YARP sits near TWP. Heavier bodies, POSTs, TLS handshake cost, and lossy/HOL workloads (below) change the picture. MITM and many H3/h2c/bridge rows remain TWP-only or TWP+YARP (nginx cannot MITM or speak QUIC in this harness).
 
 ### Why isn’t HTTP/3 > HTTP/2 > HTTP/1 in raw RPS?
 
@@ -164,7 +161,7 @@ On Linux H1 TLS, TWP÷nginx ≈ **0.80** at 64 KiB and ≈ **0.79** at 256 KiB �
 
 ### Windows — POST 64 KiB request + 64 KiB response
 
-Source: local `compare-post` after the frame-loop handler dispatch fix (`rps-ramp-20260818-064426`; warmup 2s; measure 5s; concurrency 8–64).
+Source: local `compare-post` (`rps-ramp-20260818-064426`; warmup 2s; measure 5s; concurrency 8–64).
 
 | Client | Origin | TWP sustain | TWP peak | nginx sustain | nginx peak | YARP sustain | YARP peak | Winner |
 |---|---|---:|---:|---:|---:|---:|---:|---|
@@ -172,7 +169,7 @@ Source: local `compare-post` after the frame-loop handler dispatch fix (`rps-ram
 | HTTP/2 · TLS | HTTP/1 · plain | **2,062** | **2,062** | **255** | **281** | **2,384** | **2,439** | **YARP** |
 | HTTP/3 · QUIC | HTTP/1 · plain | **1,346** | **1,346** | *Not possible* | *Not possible* | **1,024** | **1,058** | **TWP** |
 
-TWP wins the H1 and H3 POST arms outright and sits at ~**0.87** of YARP sustain on H2 POST — up from ~0.41 after live upload streaming and ~0.03 before the flow-control fixes. (An intermediate build briefly regressed this arm to ~10 RPS when request DATA could race the thread-pool BeforeRequest dispatch and leak origin-leg window credit toward the bridge's null origin; DATA now waits for the stream's dispatch before routing.)
+TWP wins the H1 and H3 POST arms and sits at ~**0.87** of YARP sustain on H2 POST.
 
 ### Linux — POST 64 KiB request + 64 KiB response
 
