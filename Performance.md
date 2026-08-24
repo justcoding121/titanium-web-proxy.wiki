@@ -135,15 +135,15 @@ Same layout as Block B. Requires QuicListener; nginx only with `http_v3_module` 
 
 | Arm | Generator | Sustain | Peak | ÷YARP | ÷nginx | Memory (RSS) | CPU avg % |
 |---|---|---:|---:|---:|---:|---:|---:|
-| nginx-reverse-http3-cleartext | dotnet-httpclient | **0** | **27,519** | **1.19×** | **1.00×** | 🥇 **106 MiB** | 🥇 **20.3** |
-| yarp-reverse-http3-cleartext | dotnet-httpclient | **23,196** | **23,196** | **1.00×** | **0.84×** | **184 MiB** | **48.8** |
-| twp-reverse-http3-cleartext | dotnet-httpclient | 🥇 **24,580** | **24,580** | **1.06×** | **0.89×** | **241 MiB** | **47.5** |
+| nginx-reverse-http3-cleartext | dotnet-httpclient | **0** | **27,519** | **1.19×** | **1.00×** | **106 MiB** | **20.3** |
+| yarp-reverse-http3-cleartext | dotnet-httpclient | **23,196** | **23,196** | **1.00×** | **0.84×** | 🥇 **184 MiB** | **48.8** |
+| twp-reverse-http3-cleartext | dotnet-httpclient | 🥇 **24,580** | **24,580** | **1.06×** | **0.89×** | **241 MiB** | 🥇 **47.5** |
 
 **How to read the tables**
 
 - **Mode**: **Reverse** = transparent fixed-forward (may TLS-terminate to a cleartext origin, or re-encrypt to a configured HTTPS/QUIC origin). **MITM** = both legs are visible in the clear inside TWP — either by decrypting client TLS/QUIC (forged cert / CONNECT) **or** by accepting an already-cleartext client (explicit HTTP proxy / inspectable transparent reverse) while still speaking plain or TLS to the origin. nginx and YARP cannot do MITM. **HTTP/3 has no cleartext client** (QUIC always encrypted).
 - **Sustainable** = last concurrency that still met error/latency SLOs. **Peak** = highest RPS in that ramp.
-- 🥇 = best among **TWP / nginx / YARP** only on that row or saturation block (never vs bare / origin-direct / bombardier). Product matrices and saturation **Sustain**: highest sustainable RPS. Saturation **Memory (RSS)** / **CPU avg %**: lowest value among those three. Omitted when only TWP can run the path (no fair multi-product comparison).
+- 🥇 = best among **TWP / nginx / YARP** only on that row or saturation block (never vs bare / origin-direct / bombardier). Product matrices and saturation **Sustain**: highest sustainable RPS. Saturation **Memory (RSS)** / **CPU avg %**: lowest value among those three that have **sustain > 0** (sustain **0** / *Not possible* peers are excluded). Omitted when only TWP can run the path (no fair multi-product comparison).
 - *Not possible* = product cannot do that path. *Not measured* = path exists but no published number yet for that OS.
 
 ```powershell
