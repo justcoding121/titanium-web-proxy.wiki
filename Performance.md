@@ -18,8 +18,8 @@ For pooling knobs and certificate first-visit tuning, see [Performance and pooli
 ## How to read the tables
 
 - Bold RPS is **sustain** (last concurrency that still met error/latency SLOs). When peak differs, it appears in the same cell as `<sub>(peak N · …)</sub>` with RSS/CPU. When sustain equals peak, peak is omitted.
-- 🥇 = best among Titanium / nginx / YARP on Reverse rows (highest RPS; on a tie, lower memory then lower CPU%). Gold medals are **per cell on tiny GET** — an H2↔H2 gold is that frame-copy best case, not “Titanium is 1.7× on all reverse.” For larger-body H2→H2, see the [heavier tables](#heavier-reverse-workloads).
-- **MITM** tables are Titanium-only. **Lite÷Reverse** / **Full÷Reverse** = Titanium MITM sustain ÷ Titanium reverse sustain on the same Client×Origin pair — the overhead of decrypting and intercepting versus bare reverse, not versus nginx or YARP.
+- 🥇 = best among OS-possible peers on that row (highest sustain RPS; on a tie, lower memory then lower CPU%). On tiny Reverse that is Titanium / nginx / YARP (plus HAProxy / Envoy on Linux/macOS). The same rule applies to heavier reverse, architecture-sensitive, TLS-cost, gRPC, and WebSocket peer tables. Gold on tiny GET is that frame-copy best case, not “Titanium is 1.7× on all reverse.” For larger-body H2→H2, see the [heavier tables](#heavier-reverse-workloads).
+- **MITM** tables are Titanium-only (no peer medal). **Lite÷Reverse** / **Full÷Reverse** = Titanium MITM sustain ÷ Titanium reverse sustain on the same Client×Origin pair — the overhead of decrypting and intercepting versus bare reverse, not versus nginx or YARP.
 - *Not possible* = cannot do that path. *Not measured* = path exists but no published number yet. When every row would be *Not possible* for a peer, that column is omitted and a note above the table explains why.
 
 ## Contents
@@ -652,25 +652,25 @@ All three workloads are **>1.00×** YARP on both OS. On Linux, HAProxy leads kee
 
 ## Unary gRPC (H2 TLS)
 
-Unary Echo **RPC/s** @ c=64 over H2 TLS→H2 TLS for Titanium, YARP, nginx (`grpc_pass`), HAProxy, and Envoy (OS-possible peers only). Not folded into the architecture-sensitive tables. Median of **3** repeats @ `062f4e72` — [36316337559](https://github.com/justcoding121/titanium-web-proxy/actions/runs/36316337559).
+Unary Echo **RPC/s** @ c=64 over H2 TLS→H2 TLS for Titanium, YARP, nginx (`grpc_pass`), HAProxy, and Envoy (OS-possible peers only). Not folded into the architecture-sensitive tables. Median of **3** repeats @ `062f4e72` — [36316348044](https://github.com/justcoding121/titanium-web-proxy/actions/runs/36316348044).
 
 | OS | Titanium | YARP | nginx | HAProxy | Envoy |
 |---|---:|---:|---:|---:|---:|
-| Windows | **49,194**<br><sub>(91 MiB / 22.5% CPU)</sub> | **30,196**<br><sub>(123 MiB / 43.0% CPU)</sub> | **0**<br><sub>(143 MiB / 24.8% CPU)</sub> | *Not possible* | *Not possible* |
-| Linux | **35,993**<br><sub>(112 MiB / 28.9% CPU)</sub> | **21,659**<br><sub>(164 MiB / 42.9% CPU)</sub> | **0**<br><sub>(114 MiB / 24.7% CPU)</sub> | **6,659**<br><sub>(81 MiB / 24.6% CPU)</sub> | **11,794**<br><sub>(128 MiB / 21.6% CPU)</sub> |
-| macOS | **24,542**<br><sub>(95 MiB / 20.2% CPU)</sub> | **17,832**<br><sub>(132 MiB / 35.7% CPU)</sub> | **0**<br><sub>(67 MiB / 2.9% CPU)</sub> | **0**<br><sub>(63 MiB / 18.0% CPU)</sub> | **0**<br><sub>(80 MiB / 19.8% CPU)</sub> |
+| Windows | 🥇 **49,194**<br><sub>(91 MiB / 22.5% CPU)</sub> | **30,196**<br><sub>(123 MiB / 43.0% CPU)</sub> | **0**<br><sub>(143 MiB / 24.8% CPU)</sub> | *Not possible* | *Not possible* |
+| Linux | 🥇 **35,993**<br><sub>(112 MiB / 28.9% CPU)</sub> | **21,659**<br><sub>(164 MiB / 42.9% CPU)</sub> | **0**<br><sub>(114 MiB / 24.7% CPU)</sub> | **6,659**<br><sub>(81 MiB / 24.6% CPU)</sub> | **11,794**<br><sub>(128 MiB / 21.6% CPU)</sub> |
+| macOS | 🥇 **24,542**<br><sub>(95 MiB / 20.2% CPU)</sub> | **17,832**<br><sub>(132 MiB / 35.7% CPU)</sub> | **0**<br><sub>(67 MiB / 2.9% CPU)</sub> | **0**<br><sub>(63 MiB / 18.0% CPU)</sub> | **0**<br><sub>(80 MiB / 19.8% CPU)</sub> |
 
 ## Unary gRPC (H2 TLS → h2c)
 
-Unary Echo **RPC/s** @ c=64 over **H2 TLS → h2c** (edge TLS, cleartext H2 origin). Peers: Titanium, YARP, HAProxy, Envoy. Mode: `compare-grpc` (`*-grpc-h2c`). Median of **3** repeats @ `062f4e72` — [36316337559](https://github.com/justcoding121/titanium-web-proxy/actions/runs/36316337559).
+Unary Echo **RPC/s** @ c=64 over **H2 TLS → h2c** (edge TLS, cleartext H2 origin). Peers: Titanium, YARP, HAProxy, Envoy. Mode: `compare-grpc` (`*-grpc-h2c`). Median of **3** repeats @ `062f4e72` — [36316350020](https://github.com/justcoding121/titanium-web-proxy/actions/runs/36316350020).
 
 *Not possible:* **nginx** column omitted (no H2 upstream).
 
 | OS | Titanium | YARP | HAProxy | Envoy |
 |---|---:|---:|---:|---:|
-| Windows | **58,581**<br><sub>(89 MiB / 25.8% CPU)</sub> | **33,942**<br><sub>(110 MiB / 49.5% CPU)</sub> | *Not possible* | *Not possible* |
-| Linux | **43,440**<br><sub>(116 MiB / 29.6% CPU)</sub> | **24,412**<br><sub>(158 MiB / 43.6% CPU)</sub> | **7,515**<br><sub>(85 MiB / 24.6% CPU)</sub> | **11,639**<br><sub>(127 MiB / 22.6% CPU)</sub> |
-| macOS | **16,859**<br><sub>(94 MiB / 21.5% CPU)</sub> | **12,427**<br><sub>(134 MiB / 36.3% CPU)</sub> | **0**<br><sub>(63 MiB / 17.5% CPU)</sub> | **0**<br><sub>(80 MiB / 19.9% CPU)</sub> |
+| Windows | 🥇 **58,581**<br><sub>(89 MiB / 25.8% CPU)</sub> | **33,942**<br><sub>(110 MiB / 49.5% CPU)</sub> | *Not possible* | *Not possible* |
+| Linux | 🥇 **43,440**<br><sub>(116 MiB / 29.6% CPU)</sub> | **24,412**<br><sub>(158 MiB / 43.6% CPU)</sub> | **7,515**<br><sub>(85 MiB / 24.6% CPU)</sub> | **11,639**<br><sub>(127 MiB / 22.6% CPU)</sub> |
+| macOS | 🥇 **16,859**<br><sub>(94 MiB / 21.5% CPU)</sub> | **12,427**<br><sub>(134 MiB / 36.3% CPU)</sub> | **0**<br><sub>(63 MiB / 17.5% CPU)</sub> | **0**<br><sub>(80 MiB / 19.9% CPU)</sub> |
 
 ## WebSocket (H1 TLS → H1 TLS)
 
@@ -678,9 +678,9 @@ WebSocket echo round-trips/sec over **dual-TLS** H1 (`proxy_ssl` style). Mode: `
 
 | OS | Titanium | YARP | nginx | HAProxy | Envoy |
 |---|---:|---:|---:|---:|---:|
-| Windows | **22,171**<br><sub>(101 MiB / 44.0% CPU)</sub> | **21,423**<br><sub>(92 MiB / 42.5% CPU)</sub> | **9,602**<br><sub>(143 MiB / 24.7% CPU)</sub> | *Not possible* | *Not possible* |
-| Linux | **25,380**<br><sub>(137 MiB / 43.7% CPU)</sub> | **22,863**<br><sub>(134 MiB / 44.0% CPU)</sub> | **27,209**<br><sub>(104 MiB / 37.0% CPU)</sub> | **25,894**<br><sub>(83 MiB / 39.8% CPU)</sub> | **27,455**<br><sub>(127 MiB / 38.2% CPU)</sub> |
-| macOS | **12,958**<br><sub>(138 MiB / 31.2% CPU)</sub> | **15,493**<br><sub>(115 MiB / 32.1% CPU)</sub> | **9,651**<br><sub>(74 MiB / 24.8% CPU)</sub> | **13,876**<br><sub>(64 MiB / 32.1% CPU)</sub> | **9,535**<br><sub>(80 MiB / 28.7% CPU)</sub> |
+| Windows | 🥇 **22,171**<br><sub>(101 MiB / 44.0% CPU)</sub> | **21,423**<br><sub>(92 MiB / 42.5% CPU)</sub> | **9,602**<br><sub>(143 MiB / 24.7% CPU)</sub> | *Not possible* | *Not possible* |
+| Linux | **25,380**<br><sub>(137 MiB / 43.7% CPU)</sub> | **22,863**<br><sub>(134 MiB / 44.0% CPU)</sub> | **27,209**<br><sub>(104 MiB / 37.0% CPU)</sub> | **25,894**<br><sub>(83 MiB / 39.8% CPU)</sub> | 🥇 **27,455**<br><sub>(127 MiB / 38.2% CPU)</sub> |
+| macOS | **12,958**<br><sub>(138 MiB / 31.2% CPU)</sub> | 🥇 **15,493**<br><sub>(115 MiB / 32.1% CPU)</sub> | **9,651**<br><sub>(74 MiB / 24.8% CPU)</sub> | **13,876**<br><sub>(64 MiB / 32.1% CPU)</sub> | **9,535**<br><sub>(80 MiB / 28.7% CPU)</sub> |
 
 ## WebSocket (H2 TLS 8441 → H1)
 
@@ -690,9 +690,9 @@ WebSocket echo over **RFC 8441** extended CONNECT (H2 TLS client → H1 plain or
 
 | OS | Titanium | YARP | HAProxy | Envoy |
 |---|---:|---:|---:|---:|
-| Windows | **35,307**<br><sub>(166 MiB / 46.3% CPU)</sub> | **0**<br><sub>(169 MiB / 20.5% CPU)</sub> | *Not possible* | *Not possible* |
-| Linux | **1,536**<br><sub>(149 MiB / 11.8% CPU)</sub> | **0**<br><sub>(175 MiB / 18.8% CPU)</sub> | **1,538**<br><sub>(84 MiB / 3.6% CPU)</sub> | **0**<br><sub>(123 MiB / 0.3% CPU)</sub> |
-| macOS | **8,679**<br><sub>(275 MiB / 40.6% CPU)</sub> | **0**<br><sub>(106 MiB / 17.9% CPU)</sub> | **9,250**<br><sub>(66 MiB / 32.4% CPU)</sub> | **0**<br><sub>(73 MiB / 0.5% CPU)</sub> |
+| Windows | 🥇 **35,307**<br><sub>(166 MiB / 46.3% CPU)</sub> | **0**<br><sub>(169 MiB / 20.5% CPU)</sub> | *Not possible* | *Not possible* |
+| Linux | **1,536**<br><sub>(149 MiB / 11.8% CPU)</sub> | **0**<br><sub>(175 MiB / 18.8% CPU)</sub> | 🥇 **1,538**<br><sub>(84 MiB / 3.6% CPU)</sub> | **0**<br><sub>(123 MiB / 0.3% CPU)</sub> |
+| macOS | **8,679**<br><sub>(275 MiB / 40.6% CPU)</sub> | **0**<br><sub>(106 MiB / 17.9% CPU)</sub> | 🥇 **9,250**<br><sub>(66 MiB / 32.4% CPU)</sub> | **0**<br><sub>(73 MiB / 0.5% CPU)</sub> |
 
 ## Other measurements
 
