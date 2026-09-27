@@ -1,4 +1,4 @@
-﻿Throughput and footprint of **Titanium** as a reverse / edge proxy and as a decrypting (**MITM**) proxy, measured on the same harness against **YARP**, **nginx**, **HAProxy**, and **Envoy** where each OS can run them.
+Throughput and footprint of **Titanium** as a reverse / edge proxy and as a decrypting (**MITM**) proxy, measured on the same harness against **YARP**, **nginx**, **HAProxy**, and **Envoy** where each OS can run them.
 
 **RPS** is requests per second (gRPC tables use **RPC/s**). Numbers are Release builds on matched GitHub-hosted runners: Windows and Linux at **4 vCPU / 16 GiB**, macOS at **`macos-15-intel` 4-core / 14 GB**. Read within one table — absolute RPS is not comparable across operating systems. *Not possible* means that product cannot run that path on that OS; *Not measured* means the path exists but no published number yet.
 
@@ -316,6 +316,7 @@ Same Client×Origin wires with interception on (`compare-product` [36316337559](
 | HTTP/3 · QUIC | HTTP/1 · TLS | **15,859**<br><sub>(165 MiB / 48.6% CPU)</sub> | **15,618**<br><sub>(166 MiB / 48.4% CPU)</sub> | **0.96×** | **0.95×** |
 | HTTP/3 · QUIC | HTTP/2 · plain | **28,275**<br><sub>(161 MiB / 53.2% CPU)</sub> | **27,317**<br><sub>(154 MiB / 52.6% CPU)</sub> | **0.98×** | **0.95×** |
 | HTTP/3 · QUIC | HTTP/2 · TLS | **24,572**<br><sub>(158 MiB / 50.9% CPU)</sub> | **23,917**<br><sub>(157 MiB / 50.8% CPU)</sub> | **0.97×** | **0.95×** |
+| HTTP/3 · QUIC | HTTP/3 · QUIC | **19,155**<br><sub>(161 MiB / 48.8% CPU)</sub> | **18,852**<br><sub>(155 MiB / 50.1% CPU)</sub> | **0.93×** | **0.92×** |
 
 ## macOS — Titanium vs nginx vs HAProxy vs Envoy vs YARP
 
@@ -325,31 +326,31 @@ Median of **3 repeats** on `macos-15-intel` (4-core / 14 GB). Bare reverse 5×5 
 
 | Client | Origin | TWP | nginx | HAProxy | Envoy | YARP |
 |---|---|---:|---:|---:|---:|---:|
-| HTTP/1 · plain | HTTP/1 · plain | *Not measured* | *Not measured* | *Not measured* | *Not measured* | *Not measured* |
+| HTTP/1 · plain | HTTP/1 · plain | 🥇 **14,150**<br><sub>(82 MiB / 36.6% CPU)</sub> | **12,354**<br><sub>(52 MiB / 18.6% CPU)</sub> | **13,344**<br><sub>(50 MiB / 29.3% CPU)</sub> | **5,172**<br><sub>(73 MiB / 38.8% CPU)</sub> | **12,251**<br><sub>(104 MiB / 36.2% CPU)</sub> |
 | HTTP/1 · plain | HTTP/1 · TLS | **10,687**<br><sub>(93 MiB / 34.3% CPU)</sub> | **8,422**<br><sub>(peak 9,177 · 72 MiB / 24.3% CPU)</sub> | **10,881**<br><sub>(55 MiB / 32.9% CPU)</sub> | **3,574**<br><sub>(75 MiB / 22.6% CPU)</sub> | 🥇 **13,796**<br><sub>(121 MiB / 42.1% CPU)</sub> |
 | HTTP/1 · plain | HTTP/2 · plain | 🥇 **27,265**<br><sub>(91 MiB / 42.4% CPU)</sub> | *Not possible (no H2 upstream)* | **14,486**<br><sub>(51 MiB / 29.5% CPU)</sub> | **11,178**<br><sub>(71 MiB / 44.8% CPU)</sub> | **26,944**<br><sub>(110 MiB / 40.3% CPU)</sub> |
-| HTTP/1 · plain | HTTP/2 · TLS | *Not measured* | *Not possible (no H2 upstream)* | *Not measured* | *Not measured* | *Not measured* |
+| HTTP/1 · plain | HTTP/2 · TLS | **13,622**<br><sub>(129 MiB / 41.3% CPU)</sub> | *Not possible (no H2 upstream)* | **11,889**<br><sub>(52 MiB / 33.8% CPU)</sub> | **6,582**<br><sub>(73 MiB / 41.6% CPU)</sub> | 🥇 **16,313**<br><sub>(115 MiB / 36.5% CPU)</sub> |
 | HTTP/1 · plain | HTTP/3 · QUIC | **4,657**<br><sub>(92 MiB / 47% CPU)</sub> | *Not possible (no H3 upstream)* | *Not possible (no H3 upstream)* | **3,714**<br><sub>(75 MiB / 39.7% CPU)</sub> | 🥇 **6,127**<br><sub>(109 MiB / 39.9% CPU)</sub> |
 | HTTP/1 · TLS | HTTP/1 · plain | 🥇 **16,566**<br><sub>(94 MiB / 35.1% CPU)</sub> | **11,419**<br><sub>(73 MiB / 26% CPU)</sub> | **16,514**<br><sub>(66 MiB / 30.8% CPU)</sub> | **5,566**<br><sub>(79 MiB / 34.8% CPU)</sub> | **11,777**<br><sub>(114 MiB / 40.9% CPU)</sub> |
-| HTTP/1 · TLS | HTTP/1 · TLS | *Not measured* | *Not measured* | *Not measured* | *Not measured* | *Not measured* |
+| HTTP/1 · TLS | HTTP/1 · TLS | **8,112**<br><sub>(97 MiB / 37.9% CPU)</sub> | **6,630**<br><sub>(83 MiB / 24.1% CPU)</sub> | 🥇 **14,160**<br><sub>(68 MiB / 36% CPU)</sub> | **0**<br><sub>(peak 3,615 · 80 MiB / 36.5% CPU)</sub> | **8,714**<br><sub>(176 MiB / 39.2% CPU)</sub> |
 | HTTP/1 · TLS | HTTP/2 · plain | 🥇 **16,605**<br><sub>(100 MiB / 40.1% CPU)</sub> | *Not possible (no H2 upstream)* | **10,223**<br><sub>(66 MiB / 32.9% CPU)</sub> | **4,308**<br><sub>(80 MiB / 33.6% CPU)</sub> | **12,064**<br><sub>(118 MiB / 35.2% CPU)</sub> |
 | HTTP/1 · TLS | HTTP/2 · TLS | **17,511**<br><sub>(163 MiB / 38.4% CPU)</sub> | *Not possible (no H2 upstream)* | **15,524**<br><sub>(66 MiB / 35.7% CPU)</sub> | **10,193**<br><sub>(79 MiB / 45.7% CPU)</sub> | 🥇 **21,692**<br><sub>(118 MiB / 37% CPU)</sub> |
-| HTTP/1 · TLS | HTTP/3 · QUIC | *Not measured* | *Not possible (no H3 upstream)* | *Not possible (no H3 upstream)* | *Not measured* | *Not measured* |
+| HTTP/1 · TLS | HTTP/3 · QUIC | **3,134**<br><sub>(111 MiB / 52.8% CPU)</sub> | *Not possible (no H3 upstream)* | *Not possible (no H3 upstream)* | **0**<br><sub>(peak 3,100 · 82 MiB / 40.6% CPU)</sub> | 🥇 **4,655**<br><sub>(127 MiB / 37% CPU)</sub> |
 | HTTP/2 · plain | HTTP/1 · plain | 🥇 **17,941**<br><sub>(91 MiB / 40.8% CPU)</sub> | **16,505**<br><sub>(58 MiB / 19.3% CPU)</sub> | **9,846**<br><sub>(56 MiB / 20.5% CPU)</sub> | **4,538**<br><sub>(74 MiB / 22.1% CPU)</sub> | **16,421**<br><sub>(105 MiB / 45% CPU)</sub> |
 | HTTP/2 · plain | HTTP/1 · TLS | 🥇 **28,339**<br><sub>(95 MiB / 46.4% CPU)</sub> | **13,971**<br><sub>(86 MiB / 20.8% CPU)</sub> | **6,975**<br><sub>(60 MiB / 20.7% CPU)</sub> | **4,129**<br><sub>(78 MiB / 20.9% CPU)</sub> | **17,112**<br><sub>(115 MiB / 45.6% CPU)</sub> |
-| HTTP/2 · plain | HTTP/2 · plain | *Not measured* | *Not possible (no H2 upstream)* | *Not measured* | *Not measured* | *Not measured* |
+| HTTP/2 · plain | HTTP/2 · plain | 🥇 **33,032**<br><sub>(73 MiB / 30.3% CPU)</sub> | *Not possible (no H2 upstream)* | **9,792**<br><sub>(56 MiB / 21% CPU)</sub> | **6,021**<br><sub>(71 MiB / 21.7% CPU)</sub> | **22,659**<br><sub>(109 MiB / 40.5% CPU)</sub> |
 | HTTP/2 · plain | HTTP/2 · TLS | 🥇 **35,626**<br><sub>(77 MiB / 32.1% CPU)</sub> | *Not possible (no H2 upstream)* | **9,098**<br><sub>(57 MiB / 21.5% CPU)</sub> | **7,362**<br><sub>(73 MiB / 21.3% CPU)</sub> | **25,202**<br><sub>(116 MiB / 43.4% CPU)</sub> |
 | HTTP/2 · plain | HTTP/3 · QUIC | **5,286**<br><sub>(97 MiB / 53.2% CPU)</sub> | *Not possible (no H3 upstream)* | *Not possible (no H3 upstream)* | **2,494**<br><sub>(74 MiB / 23.6% CPU)</sub> | 🥇 **8,668**<br><sub>(110 MiB / 38.8% CPU)</sub> |
-| HTTP/2 · TLS | HTTP/1 · plain | *Not measured* | *Not measured* | *Not measured* | *Not measured* | *Not measured* |
+| HTTP/2 · TLS | HTTP/1 · plain | 🥇 **15,215**<br><sub>(91 MiB / 42.8% CPU)</sub> | **9,248**<br><sub>(73 MiB / 17.5% CPU)</sub> | **6,806**<br><sub>(67 MiB / 20% CPU)</sub> | **3,693**<br><sub>(82 MiB / 22.9% CPU)</sub> | **14,538**<br><sub>(113 MiB / 44.5% CPU)</sub> |
 | HTTP/2 · TLS | HTTP/1 · TLS | 🥇 **17,010**<br><sub>(97 MiB / 48% CPU)</sub> | **12,186**<br><sub>(92 MiB / 20.3% CPU)</sub> | **8,640**<br><sub>(68 MiB / 21.2% CPU)</sub> | **4,904**<br><sub>(83 MiB / 21.8% CPU)</sub> | **14,144**<br><sub>(121 MiB / 45.2% CPU)</sub> |
 | HTTP/2 · TLS | HTTP/2 · plain | 🥇 **49,129**<br><sub>(82 MiB / 32% CPU)</sub> | *Not possible (no H2 upstream)* | **10,414**<br><sub>(68 MiB / 21.6% CPU)</sub> | **6,679**<br><sub>(79 MiB / 21.6% CPU)</sub> | **32,155**<br><sub>(113 MiB / 42.4% CPU)</sub> |
-| HTTP/2 · TLS | HTTP/2 · TLS | *Not measured* | *Not possible (no H2 upstream)* | *Not measured* | *Not measured* | *Not measured* |
+| HTTP/2 · TLS | HTTP/2 · TLS | 🥇 **28,784**<br><sub>(84 MiB / 32.8% CPU)</sub> | *Not possible (no H2 upstream)* | **6,644**<br><sub>(69 MiB / 20.8% CPU)</sub> | **5,631**<br><sub>(79 MiB / 21.5% CPU)</sub> | **19,311**<br><sub>(118 MiB / 41.4% CPU)</sub> |
 | HTTP/2 · TLS | HTTP/3 · QUIC | **7,362**<br><sub>(106 MiB / 47.7% CPU)</sub> | *Not possible (no H3 upstream)* | *Not possible (no H3 upstream)* | **3,153**<br><sub>(81 MiB / 23.9% CPU)</sub> | 🥇 **8,068**<br><sub>(120 MiB / 39.2% CPU)</sub> |
 | HTTP/3 · QUIC | HTTP/1 · plain | **5,820**<br><sub>(101 MiB / 45.8% CPU)</sub> | **0**<br><sub>(peak 8,300 · 63 MiB / 12.8% CPU)</sub> | 🥇 **8,718**<br><sub>(66 MiB / 23.7% CPU)</sub> | **1,878**<br><sub>(87 MiB / 39.8% CPU)</sub> | **7,161**<br><sub>(173 MiB / 40.2% CPU)</sub> |
-| HTTP/3 · QUIC | HTTP/1 · TLS | *Not measured* | *Not measured* | *Not measured* | *Not measured* | *Not measured* |
+| HTTP/3 · QUIC | HTTP/1 · TLS | **4,414**<br><sub>(119 MiB / 46.4% CPU)</sub> | **0**<br><sub>(peak 4,195 · 66 MiB / 15.3% CPU)</sub> | 🥇 **5,497**<br><sub>(69 MiB / 24.1% CPU)</sub> | **1,014**<br><sub>(peak 1,129 · 87 MiB / 24.7% CPU)</sub> | **4,267**<br><sub>(203 MiB / 39.9% CPU)</sub> |
 | HTTP/3 · QUIC | HTTP/2 · plain | **6,645**<br><sub>(98 MiB / 48.6% CPU)</sub> | *Not possible (no H2 upstream)* | 🥇 **9,410**<br><sub>(66 MiB / 24.5% CPU)</sub> | **2,112**<br><sub>(83 MiB / 23.8% CPU)</sub> | **8,572**<br><sub>(184 MiB / 38.5% CPU)</sub> |
 | HTTP/3 · QUIC | HTTP/2 · TLS | **5,759**<br><sub>(106 MiB / 46% CPU)</sub> | *Not possible (no H2 upstream)* | 🥇 **8,831**<br><sub>(68 MiB / 26.6% CPU)</sub> | **2,856**<br><sub>(84 MiB / 23.9% CPU)</sub> | **7,749**<br><sub>(165 MiB / 40.2% CPU)</sub> |
-| HTTP/3 · QUIC | HTTP/3 · QUIC | *Not measured* | *Not possible (no H3 upstream)* | *Not possible (no H3 upstream)* | *Not measured* | *Not measured* |
+| HTTP/3 · QUIC | HTTP/3 · QUIC | **3,310**<br><sub>(97 MiB / 45.1% CPU)</sub> | *Not possible (no H3 upstream)* | *Not possible (no H3 upstream)* | **717**<br><sub>(peak 985 · 82 MiB / 27.9% CPU)</sub> | 🥇 **4,356**<br><sub>(174 MiB / 37.8% CPU)</sub> |
 
 ### MITM (TWP only)
 
@@ -361,8 +362,10 @@ Same Client×Origin wires with interception on (`compare-product` [36316337559](
 
 | Client | Origin | Lite sustain | Full sustain | Lite÷Reverse | Full÷Reverse |
 |---|---|---:|---:|---:|---:|
+| HTTP/1 · plain | HTTP/1 · plain | **20,198**<br><sub>(83 MiB / 39.4% CPU)</sub> | **13,154**<br><sub>(84 MiB / 36% CPU)</sub> | **1.43×** | **0.93×** |
 | HTTP/1 · plain | HTTP/1 · TLS | **11,466**<br><sub>(94 MiB / 40.8% CPU)</sub> | **11,390**<br><sub>(94 MiB / 39.6% CPU)</sub> | **1.07×** | **1.07×** |
 | HTTP/1 · plain | HTTP/2 · plain | **20,822**<br><sub>(102 MiB / 43.9% CPU)</sub> | **27,705**<br><sub>(94 MiB / 44.2% CPU)</sub> | **0.76×** | **1.02×** |
+| HTTP/1 · plain | HTTP/2 · TLS | **18,022**<br><sub>(108 MiB / 41.5% CPU)</sub> | **14,550**<br><sub>(112 MiB / 44.2% CPU)</sub> | **1.32×** | **1.07×** |
 | HTTP/1 · plain | HTTP/3 · QUIC | **5,347**<br><sub>(91 MiB / 50% CPU)</sub> | **4,294**<br><sub>(121 MiB / 49.1% CPU)</sub> | **1.15×** | **0.92×** |
 | HTTP/1 · TLS | HTTP/1 · plain | **12,517**<br><sub>(95 MiB / 38.3% CPU)</sub> | **18,376**<br><sub>(97 MiB / 38.8% CPU)</sub> | **0.76×** | **1.11×** |
 | HTTP/1 · TLS | HTTP/1 · TLS | **12,612**<br><sub>(123 MiB / 39.7% CPU)</sub> | **9,706**<br><sub>(98 MiB / 38.5% CPU)</sub> | **1.55×** | **1.2×** |
@@ -372,12 +375,16 @@ Same Client×Origin wires with interception on (`compare-product` [36316337559](
 | HTTP/2 · plain | HTTP/1 · plain | **20,944**<br><sub>(88 MiB / 46.2% CPU)</sub> | **18,267**<br><sub>(91 MiB / 46.9% CPU)</sub> | **1.17×** | **1.02×** |
 | HTTP/2 · plain | HTTP/1 · TLS | **17,904**<br><sub>(98 MiB / 45.8% CPU)</sub> | **24,934**<br><sub>(96 MiB / 46.3% CPU)</sub> | **0.63×** | **0.88×** |
 | HTTP/2 · plain | HTTP/2 · plain | **35,358**<br><sub>(78 MiB / 35.8% CPU)</sub> | **31,757**<br><sub>(76 MiB / 35.7% CPU)</sub> | **1.07×** | **0.96×** |
+| HTTP/2 · plain | HTTP/2 · TLS | **27,471**<br><sub>(81 MiB / 36.3% CPU)</sub> | **26,425**<br><sub>(81 MiB / 36.6% CPU)</sub> | **0.77×** | **0.74×** |
 | HTTP/2 · plain | HTTP/3 · QUIC | **5,955**<br><sub>(97 MiB / 54% CPU)</sub> | **7,529**<br><sub>(96 MiB / 49% CPU)</sub> | **1.13×** | **1.42×** |
 | HTTP/2 · TLS | HTTP/1 · plain | **23,200**<br><sub>(94 MiB / 47.2% CPU)</sub> | **17,408**<br><sub>(94 MiB / 44.6% CPU)</sub> | **1.52×** | **1.14×** |
+| HTTP/2 · TLS | HTTP/1 · TLS | **12,256**<br><sub>(96 MiB / 46.8% CPU)</sub> | **13,481**<br><sub>(96 MiB / 46.9% CPU)</sub> | **0.72×** | **0.79×** |
 | HTTP/2 · TLS | HTTP/2 · plain | **33,914**<br><sub>(88 MiB / 37.8% CPU)</sub> | **31,335**<br><sub>(86 MiB / 37.7% CPU)</sub> | **0.69×** | **0.64×** |
 | HTTP/2 · TLS | HTTP/2 · TLS | **36,476**<br><sub>(91 MiB / 38.2% CPU)</sub> | **28,290**<br><sub>(89 MiB / 37.7% CPU)</sub> | **1.27×** | **0.98×** |
+| HTTP/2 · TLS | HTTP/3 · QUIC | **4,809**<br><sub>(109 MiB / 48.4% CPU)</sub> | **5,645**<br><sub>(107 MiB / 47.2% CPU)</sub> | **0.65×** | **0.77×** |
 | HTTP/3 · QUIC | HTTP/1 · plain | **5,665**<br><sub>(102 MiB / 44.3% CPU)</sub> | **5,714**<br><sub>(104 MiB / 44.7% CPU)</sub> | **0.97×** | **0.98×** |
 | HTTP/3 · QUIC | HTTP/1 · TLS | **3,710**<br><sub>(116 MiB / 45.3% CPU)</sub> | **5,485**<br><sub>(117 MiB / 45.8% CPU)</sub> | **0.84×** | **1.24×** |
+| HTTP/3 · QUIC | HTTP/2 · plain | **5,469**<br><sub>(99 MiB / 42.6% CPU)</sub> | **5,520**<br><sub>(96 MiB / 44.1% CPU)</sub> | **0.82×** | **0.83×** |
 | HTTP/3 · QUIC | HTTP/2 · TLS | **8,152**<br><sub>(105 MiB / 46.9% CPU)</sub> | **7,060**<br><sub>(104 MiB / 44.8% CPU)</sub> | **1.42×** | **1.23×** |
 | HTTP/3 · QUIC | HTTP/3 · QUIC | **3,096**<br><sub>(94 MiB / 38.9% CPU)</sub> | **3,910**<br><sub>(96 MiB / 42.9% CPU)</sub> | **0.94×** | **1.18×** |
 
@@ -445,6 +452,7 @@ Median of **3** repeats on `windows-latest` @ `062f4e72`. Source: Actions [36315
 
 
 
+
 | Body | Client | Origin | TWP | nginx | YARP |
 |---|---|---|---:|---:|---:|
 | 64 KiB | HTTP/1 · TLS | HTTP/1 · plain | 🥇 **9,238**<br><sub>(93 MiB / 44.9% CPU)</sub> | **614**<br><sub>(142 MiB / 24.7% CPU)</sub> | **8,008**<br><sub>(135 MiB / 49.3% CPU)</sub> |
@@ -496,6 +504,7 @@ On this GHA pass TWP÷YARP H1 TLS ≈ **1.21×** (64 KiB) / **1.26×** (256 KiB)
 Median of **3** repeats on `windows-latest` @ `062f4e72`. Source: Actions [36315371509](https://github.com/justcoding121/titanium-web-proxy/actions/runs/36315371509) (`compare-post`).
 
 *Not possible:* **HAProxy** and **Envoy** columns are omitted (no official Windows port).
+
 
 
 
