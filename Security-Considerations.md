@@ -147,6 +147,11 @@ claim full OWASP Core Rule Set coverage.
 
 Options, rule categories, and the per-route `waf` policy are in
 [Plus](https://titaniumproxy.com/docs/plus#web-application-firewall-waf).
+
+## The managed TLS and QUIC stacks default on
+
+`UseManagedTlsStack` and `UseManagedQuicStack` default to true. Set either flag false before `Start`, or set `TITANIUM_MANAGED_STACK` to `0` or `false`, to keep `SslStream` and the platform QUIC types. While FIPS mode is on, `Start` falls back to those platform stacks unless `server.managedStackFipsOverride` or `TITANIUM_MANAGED_STACK_FIPS_OVERRIDE=1` is set. A config file that explicitly turns the stacks on under FIPS without that override is rejected at validation. The override keeps the managed stacks on the FIPS-approved algorithm set and leaves the stack unvalidated. Terminating QUIC that arrives as a raw datagram needs the QUIC flag, because the platform API does not hand those datagrams to a connection. The flags, the features that need them, and the FIPS override are on [Managed TLS and QUIC](Managed-TLS-and-QUIC).
+
 ## See also
 
 - [Migration from 4.x](Migration-from-4.x) — cumulative behavior changes from 4.x through current 7.x.
